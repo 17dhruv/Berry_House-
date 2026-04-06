@@ -4,28 +4,39 @@
 An AI-powered decision layer that sits on top of existing warehouse systems, providing real-time optimization recommendations.
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                           WOS PLATFORM                                  │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐            │
-│  │   INGESTION  │     │  OPTIMIZATION │     │  PRESENTATION │           │
-│  │   LAYER      │────▶│   ENGINE      │────▶│   LAYER      │            │
-│  │              │     │              │     │              │            │
-│  │ • API Gateway │     │ • Task AI    │     │ • Dashboard  │            │
-│  │ • Connectors  │     │ • Routing AI│     │ • Mobile API │            │
-│  │ • Queue      │     │ • Priority  │     │ • Webhooks   │            │
-│  └──────────────┘     └──────────────┘     └──────────────┘            │
-│         │                     │                     │                   │
-│         ▼                     ▼                     ▼                   │
-│  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐            │
-│  │   STORAGE    │     │    CACHE     │     │   ANALYTICS  │            │
-│  │              │     │              │     │              │            │
-│  │ • PostgreSQL │     │ • Redis      │     │ • ClickHouse │            │
-│  │ • TimescaleDB│     │ • Materialize│     │ • Grafana    │            │
-│  └──────────────┘     └──────────────┘     └──────────────┘            │
-│                                                                          │
-└─────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              WOS PLATFORM (HYBRID)                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                      NODE.JS API LAYER                              │   │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │   │
+│  │  │ REST API     │  │ WebSocket    │  │ Connectors   │              │   │
+│  │  │ (Fastify)    │  │ (Socket.io)  │  │ (WMS Sync)   │              │   │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘              │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                              │                     │                         │
+│                              ▼                     ▼                         │
+│  ┌─────────────────────────────────┐   ┌─────────────────────────────────┐  │
+│  │        PYTHON AI SERVICE        │   │        STORAGE & CACHE          │  │
+│  │  ┌───────────────────────────┐ │   │  ┌──────────┐  ┌──────────────┐ │  │
+│  │  │ Task Assignment AI       │ │   │  │PostgreSQL│  │   Redis     │ │  │
+│  │  │ Route Optimization AI    │ │◄─┼──┤+Timescale│  │   (Queue)   │ │  │
+│  │  │ Priority Scoring AI      │ │   │  │   DB     │  │             │ │  │
+│  │  └───────────────────────────┘ │   │  └──────────┘  └──────────────┘ │  │
+│  │         (FastAPI + OR-Tools)   │   └─────────────────────────────────┘  │
+│  └─────────────────────────────────┘                                      │
+│                              │                                              │
+│                              ▼                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                      FRONTEND LAYER                                  │   │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │   │
+│  │  │ Dashboard    │  │ Mobile Web   │  │ Analytics    │              │   │
+│  │  │ (Next.js)    │  │ (React)      │  │ (Recharts)   │              │   │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘              │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
          │                              │
          ▼                              ▼
 ┌────────────────┐           ┌─────────────────┐
@@ -38,16 +49,18 @@ An AI-powered decision layer that sits on top of existing warehouse systems, pro
 
 ## 1. Tech Stack
 
-### Backend
+### Backend (Hybrid Architecture)
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
-| API Framework | **FastAPI** (Python) | High-performance async APIs |
-| Task Queue | **Celery + Redis** | Background job processing |
-| AI/ML | **scikit-learn + OR-Tools** | Optimization algorithms |
+| API Framework | **Node.js + Fastify** | High-performance REST/WebSocket APIs |
+| Language | **TypeScript** | Type safety across stack |
+| AI Service | **Python + FastAPI** | Optimization algorithms (separate microservice) |
+| Task Queue | **BullMQ + Redis** | Background job processing |
+| AI/ML | **scikit-learn + OR-Tools** | Optimization algorithms (Python service) |
 | Database | **PostgreSQL + TimescaleDB** | Primary + time-series data |
 | Cache | **Redis** | Real-time state, caching |
-| Message Broker | **RabbitMQ/Kafka** | Event streaming |
-| API Gateway | **Kong/Tyk** | Rate limiting, auth |
+| Message Broker | **Redis Pub/Sub** | API ↔ AI service communication |
+| WebSocket | **Socket.io** | Real-time dashboard updates |
 
 ### Frontend
 | Component | Technology | Purpose |

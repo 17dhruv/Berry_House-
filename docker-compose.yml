@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # PostgreSQL Database
+  # PostgreSQL Database with TimescaleDB
   postgres:
     image: timescale/timescaledb:latest-pg16
     container_name: wos-postgres
@@ -19,7 +19,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Redis Cache
+  # Redis Cache + Message Broker
   redis:
     image: redis:7-alpine
     container_name: wos-redis
@@ -33,25 +33,50 @@ services:
       timeout: 3s
       retries: 5
 
-  # RabbitMQ Message Broker
-  rabbitmq:
-    image: rabbitmq:3-management-alpine
-    container_name: wos-rabbitmq
+  # Node.js Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: wos-backend
     environment:
-      RABBITMQ_DEFAULT_USER: wos_user
-      RABBITMQ_DEFAULT_PASS: wos_password
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://wos_user:wos_password@postgres:5432/wos_db
+      REDIS_URL: redis://redis:6379
+      AI_SERVICE_URL: http://ai-service:8000
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      CORS_ORIGIN: http://localhost:3000
     ports:
-      - "5672:5672"
-      - "15672:15672"  # Management UI
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - ./backend/src:/app/src
+      - ./backend/tests:/app/tests
+
+  # Python AI Microservice
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: wos-ai-service
+    environment:
+      DATABASE_URL: postgresql://wos_user:wos_password@postgres:5432/wos_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./ai-service/src:/app/src
 
 volumes:
   postgres_data:
   redis_data:
-  rabbitmq_data:

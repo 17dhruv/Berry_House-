@@ -30,7 +30,9 @@ Architecture has been designed. Ready to begin implementation.
 | # | Task | Status | Priority |
 |---|------|--------|----------|
 | 3 | Implement external WMS connectors | Pending | P2 |
-| 4 | Set up Docker and Kubernetes configs | Pending | P2 |
+| 4 | Set up Docker and Kubernetes configs | ⏳ In Progress | P2 |
+
+> **Note:** docker-compose.yml created. K8s manifests pending. |
 
 ---
 
