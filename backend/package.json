@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "test": "vitest",
     "test:coverage": "vitest --coverage",
+    "test:ai-service": "tsx scripts/test-ai-service.ts",
     "lint": "eslint src --ext .ts",
     "type-check": "tsc --noEmit"
   },

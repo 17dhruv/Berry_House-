@@ -5,7 +5,8 @@ interface AppState {
   // Auth state
   isAuthenticated: boolean;
   tenantId: string | null;
-  setAuth: (isAuthenticated: boolean, tenantId: string | null) => void;
+  userRole: 'manager' | 'worker' | null;
+  setAuth: (isAuthenticated: boolean, tenantId: string | null, userRole?: 'manager' | 'worker' | null) => void;
 
   // Dashboard stats
   stats: DashboardStats | null;
@@ -29,13 +30,22 @@ interface AppState {
   // Loading states
   isLoading: boolean;
   setLoading: (loading: boolean) => void;
+
+  // AI Agent state
+  isAIAgentOpen: boolean;
+  agentStatus: 'idle' | 'processing' | 'error';
+  openAIAgent: () => void;
+  closeAIAgent: () => void;
+  setAgentStatus: (status: 'idle' | 'processing' | 'error') => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
   // Auth state
   isAuthenticated: false,
   tenantId: null,
-  setAuth: (isAuthenticated, tenantId) => set({ isAuthenticated, tenantId }),
+  userRole: null,
+  setAuth: (isAuthenticated, tenantId, userRole) =>
+    set({ isAuthenticated, tenantId, userRole: userRole || null }),
 
   // Dashboard stats
   stats: null,
@@ -68,4 +78,21 @@ export const useAppStore = create<AppState>((set) => ({
   // Loading states
   isLoading: false,
   setLoading: (isLoading) => set({ isLoading }),
+
+  // AI Agent state
+  isAIAgentOpen: false,
+  agentStatus: 'idle',
+  openAIAgent: () => set({ isAIAgentOpen: true }),
+  closeAIAgent: () => set({ isAIAgentOpen: false }),
+  setAgentStatus: (status) => set({ agentStatus: status }),
+}));
+
+// Convenience hook for AI agent state
+export const useAIAgentStore = () => useAppStore((state) => ({
+  isAIAgentOpen: state.isAIAgentOpen,
+  agentStatus: state.agentStatus,
+  userRole: state.userRole || 'manager',
+  openAIAgent: state.openAIAgent,
+  closeAIAgent: state.closeAIAgent,
+  setAgentStatus: state.setAgentStatus,
 }));

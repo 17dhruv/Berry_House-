@@ -13,20 +13,20 @@ export function formatDuration(seconds?: number): string {
 }
 
 export function getPriorityColor(score: number): string {
-  if (score >= 80) return 'text-red-600 bg-red-50';
-  if (score >= 50) return 'text-yellow-600 bg-yellow-50';
-  return 'text-green-600 bg-green-50';
+  if (score >= 80) return 'text-red-400 bg-red-500/10 border border-red-500/20';
+  if (score >= 50) return 'text-amber-400 bg-amber-500/10 border border-amber-500/20';
+  return 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20';
 }
 
 export function getStatusColor(status: string): string {
   const colors: Record<string, string> = {
-    pending: 'bg-gray-100 text-gray-700',
-    assigned: 'bg-blue-100 text-blue-700',
-    in_progress: 'bg-yellow-100 text-yellow-700',
-    completed: 'bg-green-100 text-green-700',
-    available: 'bg-green-100 text-green-700',
-    busy: 'bg-yellow-100 text-yellow-700',
-    offline: 'bg-gray-100 text-gray-700',
+    pending: 'bg-white/5 text-white/60 border border-white/10',
+    assigned: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+    in_progress: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+    completed: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+    available: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+    busy: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+    offline: 'bg-white/5 text-white/40 border border-white/10',
   };
-  return colors[status] || 'bg-gray-100 text-gray-700';
+  return colors[status] || 'bg-white/5 text-white/60 border border-white/10';
 }

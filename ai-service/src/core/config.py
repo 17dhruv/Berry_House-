@@ -9,6 +9,12 @@ class Settings(BaseSettings):
     # API Keys
     AI_SERVICE_API_KEY: str
 
+    # GLM API (Z.AI) for AI-powered decisions
+    GLM_API_KEY: str = ""
+    GLM_BASE_URL: str = "https://api.z.ai/api/coding/paas/v4"
+    GLM_MODEL: str = "glm-4.7"
+    GLM_MAX_TOKENS: int = 131072
+
     # Database
     DATABASE_URL: str = "postgresql://wos_user:wos_password@localhost:5432/wos_db"
 

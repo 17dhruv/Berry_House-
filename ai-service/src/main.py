@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, List
 import os
 
-from src.api.v1 import optimize, priority
+from src.api.v1 import optimize, priority, agent
 from src.core.config import settings
 from src.core.security import verify_api_key
 
@@ -62,6 +62,12 @@ app.include_router(
 app.include_router(
     priority.router,
     prefix="/api/v1/priority",
+    dependencies=[Security(verify_api_key)],
+)
+
+app.include_router(
+    agent.router,
+    prefix="/api/v1/agent",
     dependencies=[Security(verify_api_key)],
 )
 
