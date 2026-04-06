@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Send, Bot, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useAIAgentStore } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 
 interface Message {
   id: string;
@@ -31,7 +31,7 @@ export function AISidebar({ isOpen, onClose, userRole }: AISidebarProps) {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { agentStatus } = useAIAgentStore();
+  const agentStatus = useAppStore((state) => state.agentStatus);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -40,6 +40,61 @@ export function AISidebar({ isOpen, onClose, userRole }: AISidebarProps) {
   useEffect(() => {
     scrollToBottom();
   }, [messages, isOpen]);
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setInput(suggestion);
+    // Auto-send after a short delay
+    setTimeout(() => {
+      const messageToSend = input || suggestion;
+      setInput('');
+      processMessage(messageToSend);
+    }, 100);
+  };
+
+  const processMessage = async (messageText: string) => {
+    setIsTyping(true);
+
+    try {
+      const response = await fetch('http://localhost:8000/api/v1/agent/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': 'wos-ai-sk-wos-ai-service-key-2024-drizzy',
+        },
+        body: JSON.stringify({
+          message: messageText,
+          userId: 'user-123',
+          userRole: userRole,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get response from AI service');
+      }
+
+      const data = await response.json();
+
+      const aiResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: data.response,
+        timestamp: new Date(),
+      };
+
+      setMessages((prev) => [...prev, aiResponse]);
+    } catch (error) {
+      console.error('Error calling AI service:', error);
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: 'Sorry, I encountered an error connecting to the AI service. Please make sure the backend is running on port 8000.',
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -52,20 +107,10 @@ export function AISidebar({ isOpen, onClose, userRole }: AISidebarProps) {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    const messageToSend = input;
     setInput('');
-    setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: `I understand you're asking about "${input}". As a ${userRole}, I can help you optimize your warehouse operations. Let me analyze the current data...`,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiResponse]);
-      setIsTyping(false);
-    }, 1500);
+    await processMessage(messageToSend);
   };
 
   if (!isOpen) return null;

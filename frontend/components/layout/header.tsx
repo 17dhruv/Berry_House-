@@ -1,7 +1,19 @@
-import { Bell, Search, Settings, User, Activity } from 'lucide-react';
+import { Bell, Search, Settings, User, Activity, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAppStore } from '@/lib/store';
+import { AISidebar } from '@/components/ai-agent/ai-sidebar';
+import { useState } from 'react';
 
 export function Header() {
+  const { isAIAgentOpen, openAIAgent, closeAIAgent, userRole } = useAppStore();
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const handleAIButtonClick = () => {
+    setIsAnimating(true);
+    openAIAgent();
+    setTimeout(() => setIsAnimating(false), 300);
+  };
+
   return (
     <>
       <header className="glass sticky top-0 z-50 border-b border-white/5">
@@ -42,6 +54,23 @@ export function Header() {
           </div>
         </div>
       </header>
+
+      {/* Floating AI Button */}
+      <button
+        onClick={handleAIButtonClick}
+        className={`fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-violet-500 hover:from-blue-600 hover:to-violet-600 shadow-lg shadow-blue-500/25 flex items-center justify-center transition-all duration-300 hover:scale-110 ${isAnimating ? 'animate-pulse' : ''}`}
+        aria-label="Open AI Agent"
+      >
+        <Bot className="w-6 h-6 text-white" />
+        <div className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full border-2 border-[#0f172a] animate-pulse" />
+      </button>
+
+      {/* AI Sidebar */}
+      <AISidebar
+        isOpen={isAIAgentOpen}
+        onClose={closeAIAgent}
+        userRole={userRole || 'manager'}
+      />
     </>
   );
 }
