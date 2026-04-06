@@ -133,7 +133,9 @@ export const useAppStore = create<AppState>((set) => ({
   setWorkers: (workers) => set({ workers }),
   updateWorker: (worker) =>
     set((state) => ({
-      workers: state.workers.map((w) => (w.id === worker.id ? worker : w)),
+      workers: state.workers.map((w) =>
+        w.id === worker.id ? { ...w, ...worker } : w
+      ),
     })),
 
   // Tasks - initialized with mock data

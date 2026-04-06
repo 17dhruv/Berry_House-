@@ -65,9 +65,23 @@ export const workersApi = {
 };
 
 export const optimizationApi = {
-  run: () => api.post('/api/v1/optimize/run'),
-  getPending: () => api.get('/api/v1/optimize/pending'),
-  apply: (data: unknown) => api.post('/api/v1/optimize/apply', data),
+  run: (tenantId: string = 'tenant-1') =>
+    axios.post('http://localhost:8000/api/v1/optimize', {
+      tenantId,
+      strategy: 'balanced',
+      useAI: false,
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': 'wos-ai-sk-wos-ai-service-key-2024-drizzy',
+      },
+    }),
+  getStatus: (runId: string) =>
+    axios.get(`http://localhost:8000/api/v1/optimize/${runId}/status`, {
+      headers: {
+        'X-API-Key': 'wos-ai-sk-wos-ai-service-key-2024-drizzy',
+      },
+    }),
 };
 
 export const inventoryApi = {
