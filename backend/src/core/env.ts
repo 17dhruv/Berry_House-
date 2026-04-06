@@ -21,6 +21,7 @@ const envSchema = z.object({
 
   // AI Service
   AI_SERVICE_URL: z.string().default('http://localhost:8000'),
+  AI_SERVICE_API_KEY: z.string(),
   AI_SERVICE_TIMEOUT: z.string().transform(Number).default('30000'),
 
   // External WMS
