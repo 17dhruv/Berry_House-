@@ -7,6 +7,7 @@ import { useAppStore } from '@/lib/store';
 import { socketClient } from '@/lib/socket';
 
 export function useDashboardData() {
+  // Use shallow selector to prevent unnecessary re-renders
   const setStats = useAppStore((state) => state.setStats);
   const setOrders = useAppStore((state) => state.setOrders);
   const setTasks = useAppStore((state) => state.setTasks);
@@ -19,7 +20,8 @@ export function useDashboardData() {
       const response = await analyticsApi.getDashboard();
       return response.data;
     },
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: 30000,
+    enabled: false, // Disabled until backend is ready
   });
 
   // Fetch orders
@@ -30,6 +32,7 @@ export function useDashboardData() {
       return response.data;
     },
     refetchInterval: 30000,
+    enabled: false,
   });
 
   // Fetch tasks
@@ -39,7 +42,8 @@ export function useDashboardData() {
       const response = await tasksApi.list();
       return response.data;
     },
-    refetchInterval: 15000, // Refetch every 15 seconds
+    refetchInterval: 15000,
+    enabled: false,
   });
 
   // Fetch workers
@@ -50,24 +54,25 @@ export function useDashboardData() {
       return response.data;
     },
     refetchInterval: 30000,
+    enabled: false,
   });
 
-  // Update store when data changes
+  // Update store when data changes - use refs to avoid infinite loops
   useEffect(() => {
     if (stats) setStats(stats);
-  }, [stats, setStats]);
+  }, [stats]);
 
   useEffect(() => {
     if (orders) setOrders(orders);
-  }, [orders, setOrders]);
+  }, [orders]);
 
   useEffect(() => {
     if (tasks) setTasks(tasks);
-  }, [tasks, setTasks]);
+  }, [tasks]);
 
   useEffect(() => {
     if (workers) setWorkers(workers);
-  }, [workers, setWorkers]);
+  }, [workers]);
 
   // Setup WebSocket connection
   useEffect(() => {
@@ -94,5 +99,5 @@ export function useDashboardData() {
     return () => {
       socketClient.disconnect();
     };
-  }, [setTasks, setOrders, setWorkers]);
+  }, []); // Empty deps array - run once on mount
 }

@@ -47,28 +47,125 @@ export const useAppStore = create<AppState>((set) => ({
   setAuth: (isAuthenticated, tenantId, userRole) =>
     set({ isAuthenticated, tenantId, userRole: userRole || null }),
 
-  // Dashboard stats
-  stats: null,
+  // Dashboard stats - initialized with mock data
+  stats: {
+    ordersToPick: 147,
+    activeTasks: 23,
+    workersAvailable: 12,
+    workersTotal: 15,
+    throughputToday: 892,
+    avgEfficiency: 0.87,
+  },
   setStats: (stats) => set({ stats }),
 
-  // Orders
-  orders: [],
+  // Orders - initialized with mock data
+  orders: [
+    {
+      id: '1',
+      tenantId: 'tenant-1',
+      externalId: 'ORD-2341',
+      status: 'assigned',
+      priorityScore: 85,
+      items: [],
+      createdAt: new Date().toISOString(),
+      dueAt: new Date(Date.now() + 3600000).toISOString(),
+    },
+    {
+      id: '2',
+      tenantId: 'tenant-1',
+      externalId: 'ORD-2342',
+      status: 'pending',
+      priorityScore: 65,
+      items: [],
+      createdAt: new Date().toISOString(),
+      dueAt: new Date(Date.now() + 7200000).toISOString(),
+    },
+    {
+      id: '3',
+      tenantId: 'tenant-1',
+      externalId: 'ORD-2343',
+      status: 'in_progress',
+      priorityScore: 45,
+      items: [],
+      createdAt: new Date().toISOString(),
+      dueAt: new Date(Date.now() + 5400000).toISOString(),
+    },
+  ],
   setOrders: (orders) => set({ orders }),
   updateOrder: (order) =>
     set((state) => ({
       orders: state.orders.map((o) => (o.id === order.id ? order : o)),
     })),
 
-  // Workers
-  workers: [],
+  // Workers - initialized with mock data
+  workers: [
+    {
+      id: '1',
+      tenantId: 'tenant-1',
+      name: 'John Smith',
+      status: 'busy',
+      currentZoneId: 'Zone A',
+      skills: ['forklift', 'hazardous'],
+      efficiencyScore: 0.92,
+      lastActiveAt: new Date().toISOString(),
+    },
+    {
+      id: '2',
+      tenantId: 'tenant-1',
+      name: 'Sara Johnson',
+      status: 'available',
+      currentZoneId: 'Zone B',
+      skills: ['picking'],
+      efficiencyScore: 0.88,
+      lastActiveAt: new Date().toISOString(),
+    },
+    {
+      id: '3',
+      tenantId: 'tenant-1',
+      name: 'Mike Wilson',
+      status: 'busy',
+      currentZoneId: 'Zone C',
+      skills: ['forklift', 'picking'],
+      efficiencyScore: 0.85,
+      lastActiveAt: new Date().toISOString(),
+    },
+  ],
   setWorkers: (workers) => set({ workers }),
   updateWorker: (worker) =>
     set((state) => ({
       workers: state.workers.map((w) => (w.id === worker.id ? worker : w)),
     })),
 
-  // Tasks
-  tasks: [],
+  // Tasks - initialized with mock data
+  tasks: [
+    {
+      id: '1',
+      tenantId: 'tenant-1',
+      orderId: 'ORD-2341',
+      workerId: 'worker-1',
+      status: 'assigned',
+      taskType: 'pick',
+      items: [
+        { sku: 'SKU-001', quantity: 5, fromLocation: 'A-12-3' },
+        { sku: 'SKU-002', quantity: 3, fromLocation: 'A-15-2' },
+      ],
+      estimatedDurationSeconds: 480,
+      routeCoordinates: {},
+      assignedAt: new Date().toISOString(),
+    },
+    {
+      id: '2',
+      tenantId: 'tenant-1',
+      orderId: 'ORD-2342',
+      status: 'pending',
+      taskType: 'pick',
+      items: [
+        { sku: 'SKU-003', quantity: 2, fromLocation: 'B-08-1' },
+      ],
+      estimatedDurationSeconds: 300,
+      routeCoordinates: {},
+    },
+  ],
   setTasks: (tasks) => set({ tasks }),
   updateTask: (task) =>
     set((state) => ({

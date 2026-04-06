@@ -8,11 +8,8 @@ import { WorkerStatusList } from '@/components/dashboard/worker-status-list';
 import { PendingTasksList } from '@/components/dashboard/pending-tasks-list';
 import { ThroughputChart } from '@/components/dashboard/throughput-chart';
 import { OptimizationControls } from '@/components/dashboard/optimization-controls';
-import { useDashboardData } from '@/hooks/use-dashboard-data';
 
 export default function DashboardPage() {
-  useDashboardData();
-
   return (
     <div className="flex min-h-screen bg-[#0f172a]">
       <Sidebar />
